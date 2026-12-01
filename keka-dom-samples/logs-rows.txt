@@ -1,0 +1,109 @@
+# logs-rows
+# captured 2026-11-12 from #/me/attendance/logs with capture-dom.js (times redacted to HH:MM)
+## working day (Thu, 12 Nov), dropdown open
+div.dropdown.attendance-logs-row.open.show [dropdown]
+  div.px-16.py-12.on-hover.border-bottom [dropdowntoggle, aria-haspopup="true", aria-expanded]
+    div.d-flex.align-items-center
+      div.w-250.mr-20
+        span.mr-8 "Thu, 12 Nov"
+      div.w-100
+        div.d-flex.align-items-center
+          div.w-75.text-center.d-flex.align-items-center.mr-100.justify-content-center
+            div.attendance-ruler.w-100.mr-10
+              div.time-ticks (x24)
+              div.arrow-up (x2)
+              div.position-absolute.d-flex.bg-white.h-100
+              div.position-absolute.bg-accent-aqua.rounded-left.h-100 [containerclass]
+              div.position-absolute.bg-accent-aqua-light.h-100 [containerclass]
+              div.position-absolute.bg-accent-aqua.rounded-right.h-100 [containerclass]
+            div.w-38
+          div.d-flex.align-items-center.w-50
+            div.pie-percent.mr-12
+            div
+              span "0h 1m"
+                span "+"
+          div.w-50
+            span "0h 1m"
+          div.w-50
+            span "0h 1m"
+              span "+"
+          div.w-50
+          div.w-38
+            div
+              span.ki.ki-accent-yellow.ki-error [placement="left", container="body", xhrtooltip]
+  div.open
+    div.dropdown-menu.dropdown-menu-right.dropdown-menu-logs.clear-padding-t.show [aria-labelledby]
+      div.px-16.py-12.bg-hover.border-bottom
+        div.single-line-bar.data-bar
+          div.data-block
+            label.d-flex.align-items-center.w-200
+              span.text-truncate-1.mr-4 "General Shift"
+              span.text-large.w-50 "(12 Nov)"
+            p "HH:MM - HH:MM"
+      div.px-16.pt-12
+        div.mb-10
+          a.text-link
+            span.ki-edit.ki.ki-sm.text-link.mr-8
+            span "Regularize"
+        div
+          div
+            div.mt-20
+              label.font-weight-bold "Day Logs"
+              div
+                div.d-flex.mt-10
+                  div.d-flex.align-items-center
+                    span.ki-arrow-forward.ki-green.ki.ki-xs.transform-135.mr-8
+                    span "HH:MM"
+                  div.d-flex.align-items-center.ml-8
+                    span.ki-arrow-forward.ki-red.ki.ki-xs.transform-315.mr-8
+                    span "HH:MM"
+
+## holiday (Tue, 10 Nov), dropdown open
+div.d-flex.align-items-center.justify-content-between.px-16.py-12.on-hover.bg-accent-green-light.border-bottom
+  div.w-100.position-absolute
+    div.text-center
+      span
+        span.text-small "Holiday"
+  div.w-250.mr-20.position-relative.z-index-1
+    span.mr-8 "Tue, 10 Nov"
+    span.badge.ml-4.bg-accent-green [xhrtooltip] "HLDY"
+  div
+    div.w-38
+      div.dropdown.open.show [dropdown]
+        a.icon-click [dropdowntoggle, aria-haspopup="true", aria-expanded]
+          span.ki-more-horizontal.ki [xhrtooltip]
+        ul.dropdown-menu.dropdown-menu-right.show [aria-labelledby]
+          li.dropdown-item
+            a "Regularize"
+          li.dropdown-item
+            a "Request Leave"
+
+## weekly off (Sun, 08 Nov), dropdown open
+div.d-flex.align-items-center.justify-content-between.px-16.py-12.on-hover.bg-accent-brown-light.border-bottom
+  div.w-100.position-absolute
+    div.text-center
+      span
+        span.text-small "Full day Weekly-off"
+  div.w-250.mr-20.position-relative.z-index-1
+    span.mr-8 "Sun, 08 Nov"
+    span.badge.ml-4.bg-accent-brown [xhrtooltip] "W-OFF"
+  div
+    div.w-38
+      div.dropdown.open.show [dropdown]
+        a.icon-click [dropdowntoggle, aria-haspopup="true", aria-expanded]
+          span.ki-more-horizontal.ki [xhrtooltip]
+        ul.dropdown-menu.dropdown-menu-right.show [aria-labelledby]
+          li.dropdown-item
+            a "Regularize"
+          li.dropdown-item
+            a "Request Leave"
+
+## leave (Wed, 04 Nov), no dropdown
+div.d-flex.align-items-center.justify-content-between.px-16.py-12.on-hover.bg-accent-violet-light.border-bottom
+  div.w-100.position-absolute
+    div.text-center
+      span
+        span.text-small "Casual Leave"
+  div.w-250.mr-20.position-relative.z-index-1
+    span.mr-8 "Wed, 04 Nov"
+    span.badge.ml-4.bg-accent-violet "Leave"

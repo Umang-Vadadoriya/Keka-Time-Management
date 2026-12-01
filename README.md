@@ -16,6 +16,7 @@ No build step, no framework, no extension to install. It ships as a **bookmarkle
 - **Manual entry mode** — reconstruct a day when biometric logs are missing or wrong. Edits happen at the **individual-punch level**: removing or inserting a single punch re-pairs everything after it (the way Keka pairs biometric logs by position), so a stray double-punch or a missing out-punch is a one-tap fix.
 - **Desktop notifications** — a 10-minutes-to-target wrap-up alert, overtime nudges, and completion milestones (Web Notifications API).
 - **Half / full-day aware** and read-only when viewing a colleague's page (privileged users see *their* data, computed from the DOM).
+- **Keyboard shortcuts** — **Alt+T** opens today's attendance from any Keka page, **Alt+R** opens the log row under the mouse, and **Esc** in that modal works like Cancel so the log list reloads with new punches. An ⓘ next to the log's "Last 30 Days" heading lists them.
 
 ## How it works
 

@@ -23,6 +23,7 @@ const HOOK = `
         calculateDuration, formatDuration, flattenPunches, repairFromPunches,
         insertPunch, removePunchAt, editPunchAt, processManualEntries,
         renderManualEntryUI, updateUI: (c) => updateUI(c),
+        todayRowLabel, rowTextWithoutMenus,
         getState: () => ({ manualEntries, plannedBreakMin, isManualMode, showManualForm, isHalfDayMode }),
         setState: (s) => {
             if ('manualEntries' in s) manualEntries = s.manualEntries;

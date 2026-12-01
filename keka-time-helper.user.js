@@ -2,7 +2,7 @@
 // @name         Enhanced Keka Log Duration by UV with Advanced Notifications
 // @name:en      Enhanced Keka Log Duration (English)
 // @namespace    http://tampermonkey.net/
-// @version      21.2
+// @version      21.3
 // @description  Calculate log durations with improved UI and smart notifications
 // @description:en Calculate log durations with improved UI and smart notifications (English)
 // @author       Umang Vadadoriya
@@ -60,7 +60,7 @@
     let notifierOpenInMs = null;
     let homeCopy = {};
 
-    const SCRIPT_VERSION = '21.2';
+    const SCRIPT_VERSION = '21.3';
     const EIGHT_HOURS_IN_MINUTES = 8 * 60;
     const FOUR_HOURS_IN_MINUTES = 4 * 60;
     const NOTIFICATION_INTERVAL = 1;
@@ -1183,6 +1183,16 @@
         return days.find(d => (d.attendanceDate || '').startsWith(info.dateKey)) || null;
     }
 
+    // A holiday / weekly-off row's "..." menu ("Regularize / Request Leave") stays in the DOM after
+    // it has been opened once, so plain row text would read as a leave day. Ignore menu text.
+    function rowTextWithoutMenus(row) {
+        const text = row.textContent || '';
+        if (!/leave/i.test(text) || !row.querySelector('.dropdown-menu')) return text;
+        const clone = row.cloneNode(true);
+        clone.querySelectorAll('.dropdown-menu').forEach((m) => m.remove());
+        return clone.textContent || '';
+    }
+
     function detectHalfDayMode() {
         try {
             const info = getSelectedDateInfo();
@@ -1190,7 +1200,7 @@
 
                 const allRows = document.querySelectorAll('.on-hover, .attendance-log-row, [class*="border-bottom"]');
                 for (const row of allRows) {
-                    const rowText = row.textContent || '';
+                    const rowText = rowTextWithoutMenus(row);
                     if (rowText.includes('LEAVE') || rowText.includes('Leave')) {
                         const modalOpen = document.querySelector('.modal.show, .modal.fade.show');
                         if (modalOpen) return true;
@@ -1211,7 +1221,7 @@
                 const rows = document.querySelectorAll(selector);
 
                 for (const row of rows) {
-                    const rowText = row.textContent || '';
+                    const rowText = rowTextWithoutMenus(row);
 
                     const hasMonth = rowText.includes(month);
                     const hasDay = rowText.includes(day) || rowText.includes(parseInt(day).toString());
@@ -1933,6 +1943,219 @@
         }
     }, 250);
 
+    // ---------------------------------------------------------------------------------------------
+    // Attendance shortcuts (formerly keka-today-shortcut.user.js)
+    //   Alt+T  open today's Regularize modal from any Keka page
+    //   Alt+R  open it for the log row under the mouse (or the last row clicked)
+    //   Esc    in that modal, click Keka's Cancel so the log list reloads (Keka's own Esc doesn't)
+    // Plus an info icon with a tooltip next to the log's "Last 30 Days" / month heading.
+    // ---------------------------------------------------------------------------------------------
+
+    // Keka renders the log row date as e.g. "Thu, 12 Nov".
+    function todayRowLabel(d = new Date()) {
+        const day = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const mon = d.toLocaleDateString('en-US', { month: 'short' });
+        return `${day}, ${String(d.getDate()).padStart(2, '0')} ${mon}`;
+    }
+
+    function initAttendanceShortcuts() {
+        // Shared with the old standalone script, so having both installed doesn't double-handle keys.
+        if (window.__kekaTodayShortcutLoaded) return;
+        window.__kekaTodayShortcutLoaded = true;
+
+        const LOGS_HASH = '#/me/attendance/logs';
+        let busy = false;
+
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        async function waitFor(fn, timeout = 10000, step = 150) {
+            const end = Date.now() + timeout;
+            while (Date.now() < end) {
+                const v = fn();
+                if (v) return v;
+                await sleep(step);
+            }
+            return null;
+        }
+
+        function findTodayRow() {
+            const label = todayRowLabel();
+            return [...document.querySelectorAll('.attendance-logs-row')].find((row) => {
+                const dateEl = row.querySelector('.w-250 span');
+                return dateEl && dateEl.textContent.trim() === label;
+            }) || null;
+        }
+
+        function regularizeModalIsOpen() {
+            return !!document.querySelector('.modal-body form div[formarrayname="logs"]');
+        }
+
+        function shortcutToast(msg) {
+            const t = document.createElement('div');
+            t.textContent = msg;
+            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:99999;background:#333;color:#fff;' +
+                'padding:8px 14px;border-radius:6px;font:13px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        // Keka's rows aren't keyboard-focusable, so "focused" = row under the mouse, falling back to
+        // the last row clicked. Working-day rows are .attendance-logs-row; holiday / weekly-off rows
+        // are a plain .on-hover div (with its own "..." dropdown), so match both.
+        function logRowFrom(el) {
+            if (!el || !el.closest) return null;
+            const row = el.closest('.attendance-logs-row');
+            if (row) return row;
+            const other = el.closest('.on-hover');
+            return other && other.querySelector(':scope > .w-250') ? other : null;
+        }
+        let hoveredRow = null;
+        let lastClickedRow = null;
+        document.addEventListener('mouseover', (e) => { hoveredRow = logRowFrom(e.target); }, true);
+        document.addEventListener('mousedown', (e) => {
+            const row = logRowFrom(e.target);
+            if (row) lastClickedRow = row;
+        }, true);
+
+        function rowLabel(row) {
+            const dateEl = row.querySelector('.w-250 span');
+            return dateEl ? dateEl.textContent.trim() : 'this day';
+        }
+
+        async function openRowModal(row) {
+            const toggle = row.querySelector('[dropdowntoggle]');
+            if (!toggle) return shortcutToast(`"Regularize" isn't available for ${rowLabel(row)}`);
+            if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+
+            const link = await waitFor(() =>
+                [...row.querySelectorAll('.dropdown-menu a')].find((a) => /regularize/i.test(a.textContent)), 3000);
+            if (!link) return shortcutToast(`"Regularize" isn't available for ${rowLabel(row)}`);
+            link.click();
+        }
+
+        async function run(task) {
+            if (busy || regularizeModalIsOpen()) return;
+            busy = true;
+            try { await task(); } finally { busy = false; }
+        }
+
+        const openTodayModal = () => run(async () => {
+            if (!location.hash.startsWith(LOGS_HASH)) location.hash = LOGS_HASH;
+            const row = await waitFor(findTodayRow);
+            if (!row) return shortcutToast(`Couldn't find today's row (${todayRowLabel()}) in the attendance log`);
+            await openRowModal(row);
+        });
+
+        const openFocusedRowModal = () => run(async () => {
+            const row = [hoveredRow, lastClickedRow].find((r) => r && r.isConnected);
+            if (!row) return shortcutToast('Hover over (or click) a row in the attendance log first');
+            await openRowModal(row);
+        });
+
+        const SHORTCUTS = { KeyT: openTodayModal, KeyR: openFocusedRowModal };
+
+        document.addEventListener('keydown', (e) => {
+            if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const action = SHORTCUTS[e.code];
+            if (!action) return;
+            const t = e.target;
+            if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+            e.preventDefault();
+            e.stopPropagation();
+            action();
+        }, true);
+
+        // Make Esc click Keka's Cancel. Window + bubble phase on purpose: an inner handler that stops
+        // the key (the inline punch editor above) still wins, and since this is registered before
+        // Keka's modal adds its own window listener, stopImmediatePropagation pre-empts it.
+        window.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || e.defaultPrevented) return;
+            const logs = document.querySelector('.modal-body form div[formarrayname="logs"]');
+            const content = logs && logs.closest('.modal-content');
+            const cancel = content && [...content.querySelectorAll('.modal-footer button')]
+                .find((b) => /^\s*cancel\s*$/i.test(b.textContent));
+            if (!cancel) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            cancel.click();
+        });
+
+        // Hint icon. Keka's tooltip directive can't bind to nodes we add, so the tooltip is ours,
+        // built from Keka's own Bootstrap tooltip classes so it matches the theme.
+        const HINT_CLASS = 'kts-shortcut-hint';
+        const HINT_LINES = [
+            ['Alt+T', "Open today's attendance (from any Keka page)"],
+            ['Alt+R', 'Open the row under your mouse (or last clicked)'],
+        ];
+        let hintTip = null;
+
+        function showHint(icon) {
+            hideHint();
+            hintTip = document.createElement('div');
+            hintTip.className = 'tooltip show bs-tooltip-bottom';
+            hintTip.setAttribute('role', 'tooltip');
+            hintTip.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
+            const arrow = document.createElement('div');
+            arrow.className = 'tooltip-arrow arrow';
+            const inner = document.createElement('div');
+            inner.className = 'tooltip-inner';
+            inner.style.textAlign = 'left';
+            const title = document.createElement('div');
+            title.textContent = 'Keyboard shortcuts';
+            title.style.cssText = 'font-weight:600;margin-bottom:6px';
+            inner.appendChild(title);
+            for (const [key, desc] of HINT_LINES) {
+                const line = document.createElement('div');
+                line.style.cssText = 'display:flex;gap:10px;line-height:1.7;white-space:nowrap';
+                const k = document.createElement('b');
+                k.textContent = key;
+                k.style.minWidth = '44px';
+                line.append(k, document.createTextNode(desc));
+                inner.appendChild(line);
+            }
+            hintTip.append(arrow, inner);
+            document.body.appendChild(hintTip);
+
+            const r = icon.getBoundingClientRect();
+            const w = hintTip.offsetWidth;
+            const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8));
+            hintTip.style.left = `${left + window.scrollX}px`;
+            hintTip.style.top = `${r.bottom + window.scrollY}px`;
+            arrow.style.left = `${r.left + r.width / 2 - left - arrow.offsetWidth / 2}px`;
+        }
+
+        function hideHint() {
+            if (hintTip) hintTip.remove();
+            hintTip = null;
+        }
+
+        function ensureHintIcon() {
+            // Anchor on the month buttons: the heading text itself changes ("Last 30 Days", "November", ...).
+            const months = document.querySelector('[role="group"][aria-label="months"]');
+            const header = months && months.closest('.d-flex.justify-content-between');
+            const heading = header && header.querySelector('h5');
+            if (!heading || heading.querySelector(`.${HINT_CLASS}`)) return;
+            const icon = document.createElement('span');
+            icon.className = `ki ki-info cursor-pointer ${HINT_CLASS}`;
+            icon.setAttribute('aria-label', 'Keyboard shortcuts: Alt+T, Alt+R');
+            icon.style.cssText = 'margin-left:8px;vertical-align:middle;font-size:18px';
+            icon.addEventListener('mouseenter', () => showHint(icon));
+            icon.addEventListener('mouseleave', hideHint);
+            heading.appendChild(icon);
+        }
+
+        // Angular re-renders the heading (route changes, month switches), so keep re-adding it.
+        let hintQueued = false;
+        new MutationObserver(() => {
+            if (hintQueued) return;
+            hintQueued = true;
+            setTimeout(() => { hintQueued = false; ensureHintIcon(); }, 300);
+        }).observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('hashchange', hideHint);
+        window.addEventListener('scroll', hideHint, true);
+        ensureHintIcon();
+    }
+
     const style = document.createElement('style');
     style.textContent = `
         .duration-capsule { display: inline-flex; border-radius: 20px; margin-left: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
@@ -2045,6 +2268,7 @@
 
     function startKekaEnhance() {
         observer.observe(document.body, { childList: true, subtree: true });
+        initAttendanceShortcuts();
         showActivationToast();
     }
     if (document.body) {

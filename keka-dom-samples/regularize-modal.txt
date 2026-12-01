@@ -1,0 +1,71 @@
+# regularize-modal
+# captured 2026-11-12 with capture-dom.js (times redacted to HH:MM), main userscript NOT running
+## opened from Thu, 12 Nov
+modal-container.modal.fade.show [role="dialog", tabindex, aria-modal]
+  div.cdk-visually-hidden.cdk-focus-trap-anchor [tabindex, aria-hidden]
+  div.modal-dialog.right-modal.right-modal-450 [role="document", focustrap]
+    div.modal-content
+      attendance-adjustment-request
+        div.modal-header.bg-primary
+          h5.modal-title.text-primary.font-weight-semi-bold "Request Attendance Regularization"
+          span.ki.ki-close.text-secondary
+        div.modal-body
+          div.ds-d-flex.ds-justify-content-between.ds-align-items-center
+            kk-text-styles.hydrated [label="Selected date", size, type="text"] "12 Nov 2026"
+            kk-text-styles.hydrated [label="Shift timings", size, type="text"] "HH:MM - HH:MM"
+          kk-separator.ds-d-block.ds-my-20.hydrated [direction]
+          form.ng-untouched.ng-pristine.ng-invalid [novalidate]
+            div
+              div.mt-10
+                input.ng-untouched.ng-pristine.ng-valid [type="radio", name="regularizeAttendance", formcontrolname="regularizeAttendance"]
+                label [for] "Add/update time entries to adjust attendance logs."
+            div.mt-20
+              p.text-secondary.mb-20 "Click and select time stamp box that you would like to adjust and make changes t"
+              div.max-h-500.overflow-auto.ng-untouched.ng-pristine.ng-valid [formarrayname="premises"]
+                div
+                  div.mb-30.ng-untouched.ng-pristine.ng-valid
+                    p.text-large "Attendance Adjustment"
+                    div.mt-20
+                      button.btn.btn-link.btn-x-sm "+Add Log"
+                div
+                  div.mb-30.ng-untouched.ng-pristine.ng-valid
+                    p.text-large "Biometric Logs"
+                    div.ng-untouched.ng-pristine.ng-valid [formarrayname="logs"]
+                      div.mt-20 (x2)
+                        div.d-flex.align-items-center.ng-untouched.ng-pristine.ng-valid
+                          div.icon-click.mr-10
+                          div.d-flex.align-items-center.w-120.mr-20
+                            span.ki-arrow-forward.ki-green.ki.ki-sm.transform-135
+                            span.text-small.ml-8.py-8.px-16.bg-light.flex-fill.rounded "HH:MM"
+                          div.d-flex.align-items-center.w-120
+                            span.ki-arrow-forward.ki-red.ki.ki-sm.transform-315
+                            span.text-small.mx-4.py-8.px-16.bg-light.flex-fill.rounded "HH:MM"
+                          div.d-flex.align-items-center.ml-20
+                            div.icon-click
+                            div.icon-click
+                              span.ki-circle-minus.ki
+                        div
+                          p (x7)
+                      div.mt-20
+                        div.d-flex.align-items-center.ng-untouched.ng-pristine.ng-valid
+                          div.icon-click.mr-10
+                          div.d-flex.align-items-center.w-120.mr-20
+                            span.ki-arrow-forward.ki-green.ki.ki-sm.transform-135
+                            span.text-small.ml-8.py-8.px-16.bg-light.flex-fill.rounded "HH:MM"
+                          div.d-flex.align-items-center.w-120
+                            span.ki-arrow-forward.ki-red.ki.ki-sm.transform-315
+                            span.text-small.ml-8.py-8.px-16.bg-red.text-white.flex-fill.rounded "MISSING"
+                          div.d-flex.align-items-center.ml-20
+                            div.icon-click
+                            div.icon-click
+                              span.ki-circle-minus.ki
+                        div
+                          p (x7)
+            div.form-group
+              label.mb-8.text-capitalize "note"
+              textarea.form-control.border-radius-4.resize-none.ng-untouched.ng-pristine.ng-invalid [rows, placeholder, formcontrolname="note"]
+              p
+        div.modal-footer
+          button.btn.btn-sm.btn-secondary.mr-10 "Cancel"
+          button.btn.btn-sm.btn-primary "Request"
+  div.cdk-visually-hidden.cdk-focus-trap-anchor [tabindex, aria-hidden]
