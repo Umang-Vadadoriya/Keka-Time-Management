@@ -2,7 +2,7 @@
 // @name         Enhanced Keka Log Duration by UV with Advanced Notifications
 // @name:en      Enhanced Keka Log Duration (English)
 // @namespace    http://tampermonkey.net/
-// @version      21.3
+// @version      21.4
 // @description  Calculate log durations with improved UI and smart notifications
 // @description:en Calculate log durations with improved UI and smart notifications (English)
 // @author       Umang Vadadoriya
@@ -60,7 +60,7 @@
     let notifierOpenInMs = null;
     let homeCopy = {};
 
-    const SCRIPT_VERSION = '21.3';
+    const SCRIPT_VERSION = '21.4';
     const EIGHT_HOURS_IN_MINUTES = 8 * 60;
     const FOUR_HOURS_IN_MINUTES = 4 * 60;
     const NOTIFICATION_INTERVAL = 1;
@@ -1471,7 +1471,13 @@
         }
         const targetHoursLabel = isHalfDayMode ? '4hr' : '8hr';
 
-        if (modalOpen) document.title = `${results.totalDuration}`;
+        // Tab title: time left to the target (same value as the Remaining Time card); falls back to
+        // the worked total when there's nothing to count down from.
+        if (modalOpen) {
+            if (!remainingTime) document.title = `${results.totalDuration}`;
+            else if (remainingTime.completed) document.title = `✅ ${targetHoursLabel} done`;
+            else document.title = `⏳ ${remainingTimeText} left`;
+        }
 
         let totalDisplay = container.querySelector('.total-duration-display');
         if (!totalDisplay) {
