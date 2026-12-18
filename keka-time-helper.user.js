@@ -2,7 +2,7 @@
 // @name         Enhanced Keka Log Duration by UV with Advanced Notifications
 // @name:en      Enhanced Keka Log Duration (English)
 // @namespace    http://tampermonkey.net/
-// @version      21.4
+// @version      21.5
 // @description  Calculate log durations with improved UI and smart notifications
 // @description:en Calculate log durations with improved UI and smart notifications (English)
 // @author       Umang Vadadoriya
@@ -60,7 +60,7 @@
     let notifierOpenInMs = null;
     let homeCopy = {};
 
-    const SCRIPT_VERSION = '21.4';
+    const SCRIPT_VERSION = '21.5';
     const EIGHT_HOURS_IN_MINUTES = 8 * 60;
     const FOUR_HOURS_IN_MINUTES = 4 * 60;
     const NOTIFICATION_INTERVAL = 1;
@@ -1183,14 +1183,17 @@
         return days.find(d => (d.attendanceDate || '').startsWith(info.dateKey)) || null;
     }
 
-    // A holiday / weekly-off row's "..." menu ("Regularize / Request Leave") stays in the DOM after
-    // it has been opened once, so plain row text would read as a leave day. Ignore menu text.
     function rowTextWithoutMenus(row) {
         const text = row.textContent || '';
         if (!/leave/i.test(text) || !row.querySelector('.dropdown-menu')) return text;
         const clone = row.cloneNode(true);
         clone.querySelectorAll('.dropdown-menu').forEach((m) => m.remove());
         return clone.textContent || '';
+    }
+
+    function rowHasDate(text, day, month) {
+        const re = new RegExp(`(?<!\\d)0?${parseInt(day, 10)}\\s*${month.slice(0, 3)}`);
+        return re.test(text);
     }
 
     function detectHalfDayMode() {
@@ -1223,10 +1226,7 @@
                 for (const row of rows) {
                     const rowText = rowTextWithoutMenus(row);
 
-                    const hasMonth = rowText.includes(month);
-                    const hasDay = rowText.includes(day) || rowText.includes(parseInt(day).toString());
-
-                    if (hasMonth && hasDay) {
+                    if (rowHasDate(rowText, day, month)) {
 
                         if (rowText.includes('LEAVE') || rowText.includes('Leave')) {
                             return true;

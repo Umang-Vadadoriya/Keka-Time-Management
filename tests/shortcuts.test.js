@@ -44,3 +44,15 @@ test('rowTextWithoutMenus: leave text outside the menu survives removing the men
     const row = fakeRow([{ text: 'Casual Leave' }, { text: 'Wed, 04 Nov' }, { text: 'RegularizeRequest Leave', menu: true }]);
     assert.equal(api.rowTextWithoutMenus(row), 'Casual LeaveWed, 04 Nov');
 });
+
+test('rowHasDate: matches the row date, not a number elsewhere in the row', () => {
+    // Real 9 Dec leave row: its "0h 18m" break used to make it match 18 Dec.
+    const leaveRow = 'Wed, 09 DecLeave4h 21m 0h 18m4h 39m ';
+    assert.equal(api.rowHasDate(leaveRow, '18', 'Dec'), false);
+    assert.equal(api.rowHasDate(leaveRow, '9', 'Dec'), true);
+    assert.equal(api.rowHasDate(leaveRow, '09', 'December'), true);
+    assert.equal(api.rowHasDate('Fri, 11 Dec', '1', 'Dec'), false);
+    assert.equal(api.rowHasDate('Mon, 21 Dec', '1', 'Dec'), false);
+    assert.equal(api.rowHasDate('Tue, 01 Dec', '1', 'Dec'), true);
+    assert.equal(api.rowHasDate('Fri, 18 Nov', '18', 'Dec'), false);
+});
